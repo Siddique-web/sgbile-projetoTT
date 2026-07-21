@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>SGBILE — Secção 10: ERP Materiais, Integrantes, Motoristas e Temas DashBlue</title>
+<style>
+body { font-family: Calibri, Arial, sans-serif; max-width: 800px; margin: 40px auto; line-height: 1.6; color: #1B2559; }
+h1 { color: #4318FF; border-bottom: 2px solid #4318FF; padding-bottom: 8px; }
+h2 { color: #3311DB; margin-top: 32px; }
+h3 { color: #4A5568; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+th, td { border: 1px solid #E2E8F0; padding: 8px 12px; text-align: left; }
+th { background: #F4F7FE; }
+code { background: #F8FAFC; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+ul { margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<h1>10. ERP — Materiais, Integrantes, Motoristas e Sistema de Temas DashBlue</h1>
+<p><strong>Projeto:</strong> SGBILE (projetoTTDashBlue)<br>
+<strong>Versão:</strong> Protótipo funcional Node.js + React<br>
+<strong>Data:</strong> Julho 2026</p>
+
+<h2>10.1 Visão Geral do Módulo ERP</h2>
+<p>O módulo ERP expande o Motor de Modelos de Eventos com gestão operacional de recursos materiais, integrantes humanos e motoristas/viaturas, todos vinculados a eventos específicos do tenant.</p>
+<ul>
+<li><strong>Materiais &amp; Ferramentas:</strong> catálogo reutilizável; ao adicionar material a um evento, o item é registado automaticamente no catálogo para uso futuro.</li>
+<li><strong>Integrantes:</strong> cadastro permanente (inclui artistas sincronizados); botão "+ Criar integrante no cadastro" no modal de gestão do evento.</li>
+<li><strong>Motoristas:</strong> alocação com marca, modelo, cor, matrícula e hora de recolha; verificação de alocação dupla (intervalo mínimo 4h).</li>
+<li><strong>Comitivas:</strong> gestão de viagens com papéis, stakeholders, origem e confirmação que regista vinda do artista.</li>
+</ul>
+
+<h2>10.2 Materiais — Estados de Recebimento</h2>
+<p>Os relatórios PDF e Excel exportados pelo evento utilizam os estados <strong>Pendente</strong> e <strong>Recebido</strong> (não Sim/Não), refletindo o campo <code>confirmadoRecebimento</code> na alocação.</p>
+<table>
+<tr><th>Campo</th><th>Valor PDF/Excel</th></tr>
+<tr><td>confirmadoRecebimento = true</td><td>Recebido</td></tr>
+<tr><td>confirmadoRecebimento = false/null</td><td>Pendente</td></tr>
+</table>
+
+<h2>10.3 Integrantes e Artistas</h2>
+<ul>
+<li>Artistas cadastrados aparecem automaticamente na lista de integrantes (<code>tipoIntegrante: ARTISTA</code>).</li>
+<li>Países disponíveis: África e Europa (endpoint <code>GET /api/artistas/paises</code>).</li>
+<li>Artistas de Moçambique: passaporte/visto opcionais. Exterior: campos de documentação visíveis.</li>
+<li>Confirmação de chegada do artista: <code>POST /api/artistas/:id/vindas/:vindaId/confirmar-chegada</code>.</li>
+<li>Cronograma do artista (recepção, ensaio, refeição, show): editável na UI e persistido via API.</li>
+</ul>
+
+<h2>10.4 Comitivas Inteligentes</h2>
+<p>Cada comitiva regista: número de pessoas, papéis, stakeholders, hora de chegada prevista, origem da viagem e evento vinculado. A confirmação (<code>POST /api/comitivas/:id/confirmar</code>) marca a comitiva como realizada e cria registo de vinda quando associada a um artista.</p>
+
+<h2>10.5 Alocação Dupla — Regra de Negócio</h2>
+<p>Motoristas, artistas e recursos não podem ser alocados a eventos sobrepostos com intervalo inferior a <strong>4 horas</strong>. A API retorna HTTP 409 com <code>{ error: "alocacao_dupla", conflitos: [...] }</code>.</p>
+
+<h2>10.6 Estados Automáticos de Eventos</h2>
+<table>
+<tr><th>Estado</th><th>Condição</th></tr>
+<tr><td>planeamento</td><td>Antes de 2h do início do evento</td></tr>
+<tr><td>em_curso</td><td>A partir de 7200s (2h) antes do dia de início</td></tr>
+<tr><td>concluido</td><td>Após 00:00 do dia seguinte ao fim do evento</td></tr>
+</table>
+
+<h2>10.7 Empresas Parceiras</h2>
+<p>Eventos suportam o campo <code>empresasParceiras[]</code>. Aparecem na ficha do evento, no formulário de criação/edição e nas estatísticas da Visão Geral (<code>empresasParceirasStats</code>).</p>
+
+<h2>10.8 Exportação de Cronograma</h2>
+<ul>
+<li><code>GET /api/eventos/:id/cronograma/export/excel</code> — ficheiro .xlsx</li>
+<li><code>GET /api/eventos/:id/cronograma/export/pdf</code> — ficheiro .pdf</li>
+<li>Disponível no modal "Gestão do Evento" após visualizar o cronograma.</li>
+</ul>
+
+<h2>10.9 Notificações em Tempo Real</h2>
+<p>O endpoint <code>GET /api/notificacoes</code> agrega:</p>
+<ul>
+<li>Materiais com recebimento pendente</li>
+<li>Tarefas/prazos com ≤ 259200 segundos (72 horas)</li>
+<li>Alertas de semáforo vermelho/amarelo</li>
+<li>Artistas internacionais sem transporte ou ensaio confirmado</li>
+</ul>
+<p>O frontend faz polling a cada 15 segundos via <code>AppDataContext</code>, atualizando a Visão Geral e o sino da Topbar.</p>
+
+<h2>10.10 Sistema de Temas DashBlue</h2>
+<h3>10.10.1 Arquitetura</h3>
+<ul>
+<li><code>ThemeContext.jsx</code> — provider React com estado <code>light | dark</code></li>
+<li><code>index.css</code> — variáveis CSS <code>--t-*</code> por tema</li>
+<li><code>Topbar.jsx</code> — toggle sol/lua</li>
+<li>Persistência: <code>localStorage</code> chave <code>sgbile-theme</code></li>
+</ul>
+
+<h3>10.10.2 Tokens Principais</h3>
+<table>
+<tr><th>Token CSS</th><th>Tema Claro</th><th>Tema Escuro</th></tr>
+<tr><td>--t-brand</td><td>#4318FF</td><td>#D9A441</td></tr>
+<tr><td>--t-page</td><td>#F4F7FE</td><td>#0B0E14</td></tr>
+<tr><td>--t-surface-card</td><td>#FFFFFF</td><td>#151A23</td></tr>
+<tr><td>--t-sidebar-bg</td><td>#1B2559</td><td>#11151C</td></tr>
+<tr><td>--t-green / amber / red</td><td>#05CD99 / #FFB547 / #EE5D50</td><td>idêntico</td></tr>
+</table>
+
+<h3>10.10.3 Integração Tailwind v4</h3>
+<p>Os tokens são mapeados no bloco <code>@theme</code> do Tailwind, permitindo classes como <code>bg-base-850</code>, <code>text-gold-500</code> e <code>text-signal-green</code> que respondem automaticamente ao tema activo via <code>data-theme</code> no elemento <code>&lt;html&gt;</code>.</p>
+
+<h3>10.10.4 White-label por Tenant</h3>
+<p>Para personalizar cores por organizador, adicionar um selector CSS <code>[data-theme="tenant-nova-era"]</code> com overrides das variáveis <code>--t-brand*</code> e <code>--t-sidebar-*</code>, e definir o atributo no mount da aplicação com base no tenant activo.</p>
+
+<h2>10.11 Navegação — Sidebar e Calendário</h2>
+<ul>
+<li>Sidebar fixa full-height à esquerda; menu não rola com o conteúdo; nome do utilizador na parte inferior.</li>
+<li>Página Calendário: eventos dinâmicos com título e estado automático.</li>
+<li>Painel Semáforo: classificação crítico/alerta/ok para risco de falha operacional.</li>
+</ul>
+
+<h2>10.12 Eventos Clonados — Limite de Edição</h2>
+<p>Eventos duplicados via <code>POST /api/eventos/:id/clonar</code> recebem <code>edicoesRestantes: 1</code>. Após uma edição (PATCH), o campo passa a 0 e novas edições retornam HTTP 403 com aviso.</p>
+
+<p><em>Documento gerado automaticamente pelo protótipo SGBILE — projetoTTDashBlue.</em></p>
+
+</body>
+</html>

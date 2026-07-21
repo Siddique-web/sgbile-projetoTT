@@ -1,0 +1,177 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+/* ---- Tokens Tailwind (referenciam variáveis de tema) ---- */
+@theme {
+  --color-base-950: var(--t-page);
+  --color-base-900: var(--t-surface-input);
+  --color-base-850: var(--t-surface-card);
+  --color-base-800: var(--t-surface-muted);
+  --color-base-700: var(--t-border);
+  --color-base-600: var(--t-border-strong);
+  --color-base-500: var(--t-border-muted);
+
+  --color-ink-100: var(--t-text-primary);
+  --color-ink-300: var(--t-text-secondary);
+  --color-ink-500: var(--t-text-muted);
+  --color-ink-700: var(--t-text-faint);
+
+  --color-gold-400: var(--t-brand-light);
+  --color-gold-500: var(--t-brand);
+  --color-gold-600: var(--t-brand-dark);
+
+  --color-signal-green: var(--t-green);
+  --color-signal-amber: var(--t-orange);
+  --color-signal-red: var(--t-red);
+  --color-signal-blue: var(--t-blue);
+  --color-signal-purple: var(--t-purple);
+
+  --color-sidebar: var(--t-sidebar-bg);
+  --color-sidebar-text: var(--t-sidebar-text);
+  --color-sidebar-muted: var(--t-sidebar-muted);
+  --color-sidebar-active: var(--t-sidebar-active);
+
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --shadow-card: var(--t-shadow-card);
+}
+
+/* ---- Tema claro (inspirado no dashboard da referência) ---- */
+:root,
+[data-theme="light"] {
+  --t-page: #F4F7FE;
+  --t-surface-card: #FFFFFF;
+  --t-surface-muted: #F8FAFC;
+  --t-surface-input: #FFFFFF;
+  --t-border: #E2E8F0;
+  --t-border-strong: #CBD5E1;
+  --t-border-muted: #94A3B8;
+
+  --t-text-primary: #1B2559;
+  --t-text-secondary: #4A5568;
+  --t-text-muted: #A3AED0;
+  --t-text-faint: #CBD5E0;
+
+  --t-brand: #4318FF;
+  --t-brand-light: #7551FF;
+  --t-brand-dark: #3311DB;
+
+  --t-green: #05CD99;
+  --t-orange: #FFB547;
+  --t-red: #EE5D50;
+  --t-blue: #4318FF;
+  --t-purple: #7551FF;
+
+  --t-sidebar-bg: #1B2559;
+  --t-sidebar-text: #FFFFFF;
+  --t-sidebar-muted: #A3AED0;
+  --t-sidebar-active: #4318FF;
+
+  --t-shadow-card: 0 4px 24px rgba(112, 144, 176, 0.12);
+  --t-topbar-bg: rgba(255, 255, 255, 0.92);
+}
+
+/* ---- Tema escuro (torre de controlo original) ---- */
+[data-theme="dark"] {
+  --t-page: #0B0E14;
+  --t-surface-card: #151A23;
+  --t-surface-muted: #171C26;
+  --t-surface-input: #11151C;
+  --t-border: #1F2530;
+  --t-border-strong: #2A313F;
+  --t-border-muted: #3A4252;
+
+  --t-text-primary: #EDEFF2;
+  --t-text-secondary: #C2C8D2;
+  --t-text-muted: #8B93A1;
+  --t-text-faint: #5C6373;
+
+  --t-brand: #7551FF;
+  --t-brand-light: #9F7AEA;
+  --t-brand-dark: #4318FF;
+
+  --t-green: #3FB67F;
+  --t-orange: #E0A93A;
+  --t-red: #E0524A;
+  --t-blue: #4F8FE0;
+  --t-purple: #7551FF;
+
+  --t-sidebar-bg: #11151C;
+  --t-sidebar-text: #EDEFF2;
+  --t-sidebar-muted: #8B93A1;
+  --t-sidebar-active: #4318FF;
+
+  --t-shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
+  --t-topbar-bg: rgba(11, 14, 20, 0.92);
+}
+
+html, body {
+  background: var(--t-page);
+  color: var(--t-text-primary);
+  font-family: var(--font-body);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.card-surface {
+  background: var(--t-surface-card);
+  border: 1px solid var(--t-border);
+  border-radius: 16px;
+  box-shadow: var(--t-shadow-card);
+}
+
+[data-theme="light"] .card-surface {
+  border-color: transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--t-border-strong);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--t-border-muted);
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise-in {
+  animation: rise-in 0.45s ease-out both;
+}
+
+.tabular {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum";
+}
+
+:focus-visible {
+  outline: 2px solid var(--t-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot, .rise-in {
+    animation: none !important;
+  }
+}
