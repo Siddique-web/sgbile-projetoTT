@@ -1,5 +1,10 @@
 {
   "version": 2,
+  "functions": {
+    "api/src/server.js": {
+      "includeFiles": "api/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",
