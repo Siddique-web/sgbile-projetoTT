@@ -5,7 +5,7 @@
 -- (Query > Execute (All or Selection) / Ctrl+Shift+Enter).
 --
 -- Este script:
---   1. Cria a base de dados `sgbile`.
+--   1. Cria a base de dados `defaultdb`.
 --   2. Cria TODAS as tabelas base (tenants, eventos, artistas, vindas,
 --      comitivas, motoristas, riders, etc.) — não existiam ainda como
 --      SQL, só como dados em memória em backend/src/data/db.js.
@@ -23,11 +23,11 @@
 --   MYSQL_PORT=3306
 --   MYSQL_USER=root
 --   MYSQL_PASSWORD=12345
---   MYSQL_DATABASE=sgbile
+--   MYSQL_DATABASE=defaultdb
 -- =====================================================================
 
-CREATE DATABASE IF NOT EXISTS sgbile CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE sgbile;
+CREATE DATABASE IF NOT EXISTS defaultdb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE defaultdb;
 
 -- =====================================================================
 -- 1. TENANTS E CONFIGURAÇÃO
