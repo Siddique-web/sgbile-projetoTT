@@ -42,7 +42,7 @@ app.set("trust proxy", 1);
 
 // 1. Configuração Robusta de CORS
 const corsOptions = {
-  origin: securityConfig.corsOrigin || true,
+  origin: securityConfig.corsOrigin === true ? true : (securityConfig.corsOrigin || true),
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "x-tenant-id"]
@@ -67,17 +67,14 @@ app.use((req, res, next) => {
 // Middleware de auditoria
 app.use(auditarEscritas);
 
-// ✅ SERVIR ARQUIVOS ESTÁTICOS (Frontend)
-// Procura pela pasta 'public' ou 'dist' (ajuste conforme sua estrutura)
+// Servir frontend estático localmente (npm start unificado).
+// Na Vercel, o vercel.json entrega dist/ e index.html — esta API só trata /api/*.
 const publicPath = path.join(__dirname, "../../public");
 const distPath = path.join(__dirname, "../../dist");
 
-// Tenta servir de 'dist' (build do frontend) primeiro, depois 'public'
-if (process.env.NODE_ENV === "production" || process.env.VERCEL) {
+if (!process.env.VERCEL) {
   app.use(express.static(distPath));
-} else {
   app.use(express.static(publicPath));
-  app.use(express.static(distPath));
 }
 
 // Rotas Públicas
@@ -105,25 +102,25 @@ app.use("/api/notificacoes", requireAuth, notificacoesRoutes);
 app.use("/api/privacidade", requireAuth, privacidadeRoutes);
 app.use("/api/suporte", requireAuth, suporteRoutes);
 
-// ✅ SPA Fallback - Redireciona rotas desconhecidas para index.html
-// Isto permite que o frontend gerenecie rotas client-side
-app.get("*", (req, res) => {
-  // Se for requisição de API, retorna 404
-  if (req.originalUrl.startsWith("/api/")) {
-    return res.status(404).json({ error: "rota_nao_encontrada", path: req.originalUrl });
-  }
-  
-  // Caso contrário, serve o index.html (para SPAs)
-  const indexPath = process.env.VERCEL 
-    ? path.join(distPath, "index.html")
-    : path.join(publicPath, "index.html");
-  
-  res.sendFile(indexPath, (err) => {
-    if (err) {
-      res.status(404).json({ error: "rota_nao_encontrada", path: req.originalUrl });
+// SPA fallback apenas em execução local unificada (não na Vercel).
+if (!process.env.VERCEL) {
+  app.get("*", (req, res) => {
+    if (req.originalUrl.startsWith("/api/")) {
+      return res.status(404).json({ error: "rota_nao_encontrada", path: req.originalUrl });
     }
+
+    const indexPath = path.join(distPath, "index.html");
+    res.sendFile(indexPath, (err) => {
+      if (err) {
+        res.status(404).json({
+          error: "frontend_nao_compilado",
+          message: "Corre 'npm run build' na raiz do projeto antes de servir o frontend.",
+          path: req.originalUrl,
+        });
+      }
+    });
   });
-});
+}
 
 // Handler de Erros do Servidor
 app.use((err, req, res, next) => {

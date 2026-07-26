@@ -4,7 +4,9 @@
 
 import { authStore } from "./authStore.js";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
+const BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? "/api" : "http://localhost:4000/api");
 const TENANT_ID = import.meta.env.VITE_TENANT_ID || "nova-era";
 
 // Dispara um evento global que o ToastProvider escuta para mostrar uma

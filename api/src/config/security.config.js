@@ -72,7 +72,9 @@ export const securityConfig = {
     },
   },
 
-  corsOrigin: process.env.CORS_ORIGIN || "http://localhost:5173",
+  // Na Vercel, frontend e API partilham o mesmo domínio; `true` reflecte o
+  // Origin do pedido (útil em previews com URL diferente da produção).
+  corsOrigin: process.env.CORS_ORIGIN || (process.env.VERCEL ? true : "http://localhost:5173"),
 };
 
 /**
